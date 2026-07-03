@@ -1,0 +1,9 @@
+{
+    "code-runner.executorMap": {
+        "python": "& \"D:\\App\\ANA\\envs\\Pybamm_v263\\python.exe\" -u"
+    },
+    "code-runner.runInTerminal": true,
+    "python.defaultInterpreterPath": "D:\\App\\ANA\\envs\\Pybamm_v263\\python.exe",
+    "python-envs.defaultEnvManager": "ms-python.python:conda",
+    "python-envs.defaultPackageManager": "ms-python.python:conda"
+}
