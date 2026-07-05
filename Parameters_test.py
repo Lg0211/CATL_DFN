@@ -151,7 +151,7 @@ def electrolyte_conductivity(c_e, T):
         y=0.0098+0.00254*x-2.29036e-6*x**2+8.00916e-10*x**3-1.077e-13*x**4
         return y
     sigma_e=sigmal_int1(c_e)*np.exp(14000/8.314*(1/T_ref-1/T))
-    return sigma_e
+    return sigma_e *0.00001 
 
 def NMC_electrode_diffusivity(sto,T):
     D_s_p_ref=3.5e-15
@@ -230,7 +230,7 @@ def get_parameter_values():
         "Maximum concentration in positive electrode [mol.m-3]": 48158.0,#正极极最大锂浓度
         "Positive electrode diffusivity [m2.s-1]": NMC_electrode_diffusivity,
         "Positive electrode OCP [V]": nmc_ocp,
-        "Positive electrode porosity": 0.27666,#正极孔隙率0.27666
+        "Positive electrode porosity": 0.2,#正极孔隙率0.27666
         "Positive electrode active material volume fraction": 0.6152,
         "Positive particle radius [m]": 3e-06,#正极粒子半径
         "Positive electrode Bruggeman coefficient (electrolyte)": 2.06,

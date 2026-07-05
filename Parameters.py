@@ -82,6 +82,38 @@ def graphite_ocp(sto):
     )
     return u_eq1
 
+def graphite_ocp_1(sto):
+    """
+    LG M50 Graphite open-circuit potential as a function of stochiometry, fit taken
+    from [1].
+
+    References
+    ----------
+    .. [1] Chang-Hui Chen, Ferran Brosa Planella, Kieran O’Regan, Dominika Gastol, W.
+    Dhammika Widanage, and Emma Kendrick. "Development of Experimental Techniques for
+    Parameterization of Multi-scale Lithium-ion Battery Models." Journal of the
+    Electrochemical Society 167 (2020): 080534.
+
+    Parameters
+    ----------
+    sto: :class:`pybamm.Symbol`
+        Electrode stochiometry
+
+    Returns
+    -------
+    :class:`pybamm.Symbol`
+        Open-circuit potential
+    """
+
+    u_eq = (
+        1.9793 * np.exp(-39.3631 * sto)
+        + 0.2482
+        - 0.0909 * np.tanh(29.8538 * (sto - 0.1234))
+        - 0.04478 * np.tanh(14.9159 * (sto - 0.2769))
+        - 0.0205 * np.tanh(30.4444 * (sto - 0.6103))
+    )
+
+    return u_eq
 
 #%%负极交换电流密度
 def graphite_electrolyte_exchange_current_density(c_e, c_s_surf, c_s_max, T):
@@ -97,12 +129,12 @@ def graphite_electrolyte_exchange_current_density(c_e, c_s_surf, c_s_max, T):
           * (c_e / c_e_ref) ** 0.5
 
           )
-    return i0
+    return i0 *0.5
 
 
 #%%
 
-def nmc_ocp(sto):
+def nmc_ocp_1(sto):
     u_eq = (
             -8020.81494 * (sto ** 9)
             + 39786.59811 * (sto ** 8)
@@ -118,6 +150,17 @@ def nmc_ocp(sto):
     )
     return u_eq
 
+def nmc_ocp(sto):
+
+    u_eq = (
+        -0.8090 * sto
+        + 4.4875
+        - 0.0428 * np.tanh(18.5138 * (sto - 0.5542))
+        - 17.7326 * np.tanh(15.7890 * (sto - 0.3117))
+        + 17.5842 * np.tanh(15.9308 * (sto - 0.3120))
+    )
+
+    return u_eq
 
 #%%正极交换电流密度
 
@@ -135,7 +178,7 @@ def nmc_electrolyte_exchange_current_density(c_e, c_s_surf, c_s_max, T):
             * (c_e / c_e_ref) ** 0.5
 
             ) * 0.99
-    return i0_p
+    return i0_p *0.5
 
 
 #%%
@@ -147,7 +190,7 @@ def electrolyte_diffusivity(c_e, T): #155
 
     T_ref = 298.15
     D_c_e = DL_int(c_e) * np.exp(16500 / 8.314 * (1 / T_ref - 1 / T))
-    return D_c_e
+    return D_c_e  * 0.5
 
 
 def electrolyte_conductivity(c_e, T):
@@ -158,7 +201,7 @@ def electrolyte_conductivity(c_e, T):
         return y
 
     sigma_e = sigmal_int1(c_e) * np.exp(14000 / 8.314 * (1 / T_ref - 1 / T))
-    return sigma_e
+    return sigma_e *0.12
 
 
 def NMC_electrode_diffusivity(sto, T):
@@ -171,7 +214,7 @@ def NMC_electrode_diffusivity(sto, T):
 def graphite_electrode_diffusivity(sto, T):
     R = 8.314472 #-13 -14
     D_s_n = 1.15 * 0.21e-14 * np.exp(12e4 / R * (1 / 298.15 - 1 / T)) * (1.5 - sto) ** 1.5 * 1.2
-    return D_s_n * 0.999
+    return D_s_n * 0.999 *0.5
 
 
 def Cation_transference_number(c_s, T):
@@ -187,7 +230,7 @@ def Cation_transference_number(c_s, T):
 #%%
 def Negative_electrode_OCP(sto):
     #print(type(sto))
-    data = pd.read_excel("D:/Code/DFN/dOCPdT/N_dOCPdT.xlsx")
+    data = pd.read_excel("A:/Code/CATL_DFN/dOCPdT/N_dOCPdT.xlsx")
     sto_data = data["化学计量数"].to_numpy()
     OCP_entropic_change_data = data["dOCPdT"].to_numpy()
     sto_data1 = x_dUdT_MCMB_3
@@ -252,7 +295,7 @@ def get_parameter_values():
         "Positive electrode OCP entropic change [V.K-1]": Positive_electrode_OCP,
         # separator
         "Separator porosity": 0.43,  #隔膜孔隙率
-        "Separator Bruggeman coefficient (electrolyte)": 2.6,  #Brugg系数
+        "Separator Bruggeman coefficient (electrolyte)": 2.65,  #Brugg系数
         # electrolyte
         "Initial concentration in electrolyte [mol.m-3]": 1000.0,
         "Cation transference number": Cation_transference_number,
@@ -264,7 +307,7 @@ def get_parameter_values():
         "Ambient temperature [K]": 233.15,
         "Number of electrodes connected in parallel to make a cell": 22.0,
         "Number of cells connected in series to make a battery": 1.0,
-        "Lower voltage cut-off [V]": 2.8,
+        "Lower voltage cut-off [V]": 0,
         "Upper voltage cut-off [V]": 4.3,
         "Open-circuit voltage at 0% SOC [V]": 3.35,
         "Open-circuit voltage at 100% SOC [V]": 4.16,

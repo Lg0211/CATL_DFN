@@ -104,7 +104,7 @@ def nmc_LGM50_ocp_Chen2020(sto):
         + 17.5842 * np.tanh(15.9308 * (sto - 0.3120))
     )
 
-    return u_eq
+    return u_eq 
 
 
 def nmc_LGM50_electrolyte_exchange_current_density_Chen2020(c_e, c_s_surf, c_s_max, T):
@@ -170,7 +170,7 @@ def electrolyte_diffusivity_Nyman2008(c_e, T):
 
     # Nyman et al. (2008) does not provide temperature dependence
 
-    return D_c_e
+    return D_c_e * np.exp(12e4 / pybamm.constants.R * (1 / 298.15 - 1 / T)) * (1.5 - sto)
 
 
 def electrolyte_conductivity_Nyman2008(c_e, T):
@@ -203,7 +203,7 @@ def electrolyte_conductivity_Nyman2008(c_e, T):
 
     # Nyman et al. (2008) does not provide temperature dependence
 
-    return sigma_e
+    return sigma_e * 0.5
 
 
 # Call dict via a function to avoid errors when editing in place
@@ -319,9 +319,9 @@ def get_parameter_values():
         "Electrolyte diffusivity [m2.s-1]": electrolyte_diffusivity_Nyman2008,
         "Electrolyte conductivity [S.m-1]": electrolyte_conductivity_Nyman2008,
         # experiment
-        "Reference temperature [K]": 298.15,
+        "Reference temperature [K]": 213.15,
         "Total heat transfer coefficient [W.m-2.K-1]": 10.0,
-        "Ambient temperature [K]": 298.15,
+        "Ambient temperature [K]": 213.15,
         "Number of electrodes connected in parallel to make a cell": 1.0,
         "Number of cells connected in series to make a battery": 1.0,
         "Lower voltage cut-off [V]": 2.5,
@@ -330,7 +330,7 @@ def get_parameter_values():
         "Open-circuit voltage at 100% SOC [V]": 4.2,
         "Initial concentration in negative electrode [mol.m-3]": 29866.0,
         "Initial concentration in positive electrode [mol.m-3]": 17038.0,
-        "Initial temperature [K]": 298.15,
+        "Initial temperature [K]": 213.15,
         # citations
         "citations": ["Chen2020"],
     }
